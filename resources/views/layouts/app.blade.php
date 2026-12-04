@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EQUIQUEST - @yield('title', 'Espace Gestionnaire')</title>
+    <title>EQUIGUEST - @yield('title', 'Espace Gestionnaire')</title>
     <link rel="stylesheet" href="{{ asset('css/equiquest.css') }}">
 </head>
 <body>
 
     <!-- En-tête commun -->
     <header class="navbar">
-        <a href="{{ url('/gestionnaire/dashboard') }}" class="logo">EQUIQUEST</a>
+        <a href="{{ url('/gestionnaire/dashboard') }}" class="logo">EQUIGUEST</a>
 
         <div class="nav-right">
             <!-- Onglets des espaces -->

@@ -7,6 +7,9 @@ use App\Http\Controllers\Gestionnaire\ReservationController;
 use App\Http\Controllers\Gestionnaire\CavalierController;
 use App\Http\Controllers\Gestionnaire\ChevalController;
 use App\Http\Controllers\Gestionnaire\ActiviteController;
+use App\Http\Controllers\Gestionnaire\SeanceController;
+use App\Http\Controllers\Gestionnaire\PaiementController;
+use App\Http\Controllers\Gestionnaire\MoniteurController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -38,4 +41,19 @@ Route::middleware(['auth', 'gestionnaire'])->group(function () {
     // Activités
     Route::post('/gestionnaire/activites', [ActiviteController::class, 'store'])->name('gestionnaire.activites.store');
     Route::delete('/gestionnaire/activites/{id}', [ActiviteController::class, 'destroy'])->name('gestionnaire.activites.destroy');
+
+    // Séances
+    Route::post('/gestionnaire/seances', [SeanceController::class, 'store'])->name('gestionnaire.seances.store');
+    Route::patch('/gestionnaire/seances/{id}/statut', [SeanceController::class, 'updateStatut'])->name('gestionnaire.seances.statut');
+    Route::delete('/gestionnaire/seances/{id}', [SeanceController::class, 'destroy'])->name('gestionnaire.seances.destroy');
+
+    // Paiements
+    Route::post('/gestionnaire/paiements', [PaiementController::class, 'store'])->name('gestionnaire.paiements.store');
+    Route::patch('/gestionnaire/paiements/{id}/statut', [PaiementController::class, 'updateStatut'])->name('gestionnaire.paiements.statut');
+    Route::delete('/gestionnaire/paiements/{id}', [PaiementController::class, 'destroy'])->name('gestionnaire.paiements.destroy');
+
+
+    // Moniteurs
+    Route::post('/gestionnaire/moniteurs', [MoniteurController::class, 'store'])->name('gestionnaire.moniteurs.store');
+    Route::delete('/gestionnaire/moniteurs/{id}', [MoniteurController::class, 'destroy'])->name('gestionnaire.moniteurs.destroy');
 });
