@@ -260,19 +260,20 @@
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
             <h2 class="card-title" style="margin-bottom: 0;">Cavaliers</h2>
 
-            <form action="{{ route('gestionnaire.cavaliers.store') }}" method="POST" style="display: flex; gap: 6px; flex-wrap: wrap;">
-                @csrf
-                <input type="text" name="nom_complet" placeholder="Nom complet" required style="padding: 6px 10px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 13px; background-color: var(--creme);">
-                <select name="niveau" style="padding: 6px 10px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 13px;">
-                    <option value="Débutant">Débutant</option>
-                    <option value="Intermédiaire">Intermédiaire</option>
-                    <option value="Confirmé">Confirmé</option>
-                    <option value="Expérimenté">Expérimenté</option>
-                </select>
-                <input type="text" name="telephone" placeholder="Téléphone" style="padding: 6px 10px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 13px; width: 120px;">
-                <input type="text" name="forfait" placeholder="Forfait" style="padding: 6px 10px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 13px; width: 120px;">
-                <button type="submit" style="background-color: var(--terracotta); color: white; border: none; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px;">Ajouter</button>
-            </form>
+           <form action="{{ route('gestionnaire.cavaliers.store') }}" method="POST" style="display: flex; gap: 6px; flex-wrap: wrap;">
+    @csrf
+    <input type="text" name="nom_complet" placeholder="Nom complet" required style="padding: 6px 10px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 13px; background-color: var(--creme);">
+    <input type="date" name="date_naissance" required title="Date de naissance" style="padding: 6px 10px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 13px;">
+    <select name="niveau" style="padding: 6px 10px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 13px;">
+        <option value="Débutant">Débutant</option>
+        <option value="Intermédiaire">Intermédiaire</option>
+        <option value="Confirmé">Confirmé</option>
+        <option value="Expérimenté">Expérimenté</option>
+    </select>
+    <input type="text" name="telephone" placeholder="Téléphone" style="padding: 6px 10px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 13px; width: 120px;">
+    <input type="text" name="forfait" placeholder="Forfait" style="padding: 6px 10px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 13px; width: 120px;">
+    <button type="submit" style="background-color: var(--terracotta); color: white; border: none; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px;">Ajouter</button>
+</form>
         </div>
 
         <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">

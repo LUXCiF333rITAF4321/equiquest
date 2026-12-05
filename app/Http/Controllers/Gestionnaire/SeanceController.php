@@ -61,11 +61,18 @@ class SeanceController extends Controller
         return redirect()->route('gestionnaire.dashboard')->with('success', 'Statut de la séance mis à jour.');
     }
 
-    public function destroy($id)
+   public function destroy($id)
     {
         $seance = Seance::findOrFail($id);
+
+        if ($seance->reservations()->exists()) {
+            return redirect()->route('gestionnaire.dashboard')
+                ->with('error', 'Impossible de supprimer cette séance : des réservations y sont déjà rattachées. Passez plutôt son statut à « Annulée ».');
+        }
+
         $seance->delete();
 
-        return redirect()->route('gestionnaire.dashboard')->with('success', 'Séance supprimée.');
+        return redirect()->route('gestionnaire.dashboard')
+            ->with('success', 'Séance supprimée.');
     }
-}
+    }

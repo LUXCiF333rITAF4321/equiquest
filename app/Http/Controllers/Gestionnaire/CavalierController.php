@@ -11,12 +11,13 @@ use Illuminate\Support\Str;
 
 class CavalierController extends Controller
 {
-    public function store(Request $request)
+  public function store(Request $request)
     {
         $request->validate([
             'nom_complet' => 'required|string|max:150',
-            'niveau' => 'required|in:Débutant,Intermédiaire,Confirmé,Expérimenté',
-            'telephone' => 'nullable|string|max:30',
+            'date_naissance' => 'required|date',
+            'niveau' => 'required|string|max:50',
+            'telephone' => 'nullable|string|max:20',
             'forfait' => 'nullable|string|max:100',
         ]);
 
@@ -38,12 +39,14 @@ class CavalierController extends Controller
 
         Cavalier::create([
             'id_utilisateur' => $utilisateur->id_utilisateur,
+            'date_naissance' => $request->date_naissance,
             'niveau' => $request->niveau,
             'telephone' => $request->telephone,
-            'forfait' => $request->forfait ?? 'Carte 10 séances',
+            'forfait' => $request->forfait,
         ]);
 
-        return redirect()->route('gestionnaire.dashboard')->with('success', 'Cavalier ajouté avec succès.');
+       return redirect()->route('gestionnaire.dashboard')
+            ->with('success', 'Cavalier ajouté avec succès.');
     }
 
     public function edit($id)

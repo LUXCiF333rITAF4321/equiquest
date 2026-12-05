@@ -13,10 +13,10 @@ class Cavalier extends Model
 
     protected $fillable = [
         'id_utilisateur',
+        'date_naissance',
         'niveau',
         'telephone',
         'forfait',
-        'date_naissance',
     ];
 
     // Appartient à un utilisateur
