@@ -1,0 +1,768 @@
+{
+  "info": {
+    "_postman_id": "e9d13f82-1f39-4615-b834-5858ff4fded4",
+    "name": "EquiQuest API",
+    "description": "Collection complète pour l'API Laravel Sanctum EquiQuest (Auth, Cavalier, Moniteur, Gestionnaire).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "54471806",
+    "_collection_link": "https://go.postman.co/collection/54471806-e9d13f82-1f39-4615-b834-5858ff4fded4?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1. Authentification & Public",
+      "item": [
+        {
+          "name": "Register (Inscription Cavalier)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set(\"token\", jsonData.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Alami\",\n    \"prenom\": \"Sara\",\n    \"email\": \"sara.cavalier@equiquest.com\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login (Connexion)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set(\"token\", jsonData.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"admin@equiquest.com\",\n    \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout (Déconnexion)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Forgot Password (Demande code)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"sara.alami@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/forgot-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "forgot-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Password (Réinitialisation)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"sara.alami@example.com\",\n    \"code\": \"123456\",\n    \"password\": \"newpassword123\",\n    \"password_confirmation\": \"newpassword123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/reset-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reset-password"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Catalogue des Séances (Public)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/seances?niveau=Débutant",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "seances"
+              ],
+              "query": [
+                {
+                  "key": "niveau",
+                  "value": "Débutant",
+                  "description": "Optionnel : filtrer par niveau requis"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Espace Cavalier",
+      "item": [
+        {
+          "name": "Réserver une séance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"seance_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/cavalier/reservations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cavalier",
+                "reservations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mes réservations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cavalier/mes-reservations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cavalier",
+                "mes-reservations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Annuler une réservation",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cavalier/reservations/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cavalier",
+                "reservations",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Espace Moniteur (ou Gestionnaire)",
+      "item": [
+        {
+          "name": "Mon Planning",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/moniteur/planning",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "moniteur",
+                "planning"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Chevaux disponibles pour une séance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/moniteur/seances/1/chevaux-disponibles",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "moniteur",
+                "seances",
+                "1",
+                "chevaux-disponibles"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Attribuer un cheval à une réservation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"cheval_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/moniteur/reservations/1/attribuer-cheval",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "moniteur",
+                "reservations",
+                "1",
+                "attribuer-cheval"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Espace Gestionnaire",
+      "item": [
+        {
+          "name": "Dashboard KPI",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestionnaire/dashboard/kpi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestionnaire",
+                "dashboard",
+                "kpi"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Traiter une réservation (Accepter / Refuser)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"decision\": \"acceptee\",\n    \"motif_refus\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/gestionnaire/reservations/1/traiter",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestionnaire",
+                "reservations",
+                "1",
+                "traiter"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Enregistrer un paiement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"reservation_id\": 1,\n    \"montant_mad\": 250,\n    \"mode_paiement\": \"especes\",\n    \"statut\": \"valide\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/gestionnaire/paiements",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestionnaire",
+                "paiements"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Séances - Créer une séance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"activite_id\": 1,\n    \"moniteur_id\": 2,\n    \"date_seance\": \"2026-12-15\",\n    \"heure_debut\": \"10:00\",\n    \"heure_fin\": \"11:00\",\n    \"niveau_requis\": \"Débutant\",\n    \"capacite_max\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/gestionnaire/seances",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestionnaire",
+                "seances"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Chevaux - Liste",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestionnaire/chevaux",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestionnaire",
+                "chevaux"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Chevaux - Ajouter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Tornado\",\n    \"race\": \"Pur-sang Arabe\",\n    \"age\": 7,\n    \"niveau_requis\": \"Galop 3\",\n    \"statut\": \"disponible\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/gestionnaire/chevaux",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestionnaire",
+                "chevaux"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Chevaux - Désactiver",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestionnaire/chevaux/1/desactiver",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestionnaire",
+                "chevaux",
+                "1",
+                "desactiver"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Utilisateurs - Liste",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestionnaire/utilisateurs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestionnaire",
+                "utilisateurs"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Utilisateurs - Créer (Moniteur / Gestionnaire / Cavalier)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Bennani\",\n    \"prenom\": \"Karim\",\n    \"email\": \"karim.moniteur@example.com\",\n    \"telephone\": \"0661223344\",\n    \"password\": \"password123\",\n    \"role\": \"Moniteur\",\n    \"specialite\": \"Saut d'obstacles\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/gestionnaire/utilisateurs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestionnaire",
+                "utilisateurs"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Utilisateurs - Désactiver",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestionnaire/utilisateurs/2/desactiver",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestionnaire",
+                "utilisateurs",
+                "2",
+                "desactiver"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Activités - Liste",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestionnaire/activites",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestionnaire",
+                "activites"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Activités - Créer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"libelle\": \"Initiation Dressage\",\n    \"description\": \"Cours collectif de dressage niveau débutant\",\n    \"tarif_mad\": 250\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/gestionnaire/activites",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestionnaire",
+                "activites"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api"
+    },
+    {
+      "key": "token",
+      "value": "3|ThWxc5X0BF1MtVktH3EPF1k1fyjRMtnpWka6deqOc11b157c"
+    }
+  ]
+}
