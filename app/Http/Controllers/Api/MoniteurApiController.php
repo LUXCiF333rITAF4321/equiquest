@@ -46,7 +46,7 @@ class MoniteurApiController extends Controller
             ->orderBy('heure_debut')
             ->get()
             ->map(function ($s) {
-                $reservations = $s->reservations->whereIn('statut', ['acceptee', 'en_attente']);
+                $reservations = $s->reservations->whereIn('statut', ['acceptee', 'en_attente', 'confirmee']);
 
                 return [
                     'id' => $s->id_seance,
@@ -55,7 +55,7 @@ class MoniteurApiController extends Controller
                     'date' => Carbon::parse($s->date_seance)->format('d/m/Y'),
                     'heure' => substr($s->heure_debut, 0, 5),
                     'places' => (int) $s->capacite_max,
-                    'inscrits' => $s->reservations->where('statut', 'acceptee')->count(),
+                    'inscrits' => $s->reservations->whereIn('statut', ['acceptee', 'confirmee'])->count(),
                     'reservations' => $reservations->map(fn ($r) => [
                         'id' => $r->id_reservation,
                         'cavalier' => $this->nom($r->cavalier?->utilisateur),
@@ -69,9 +69,18 @@ class MoniteurApiController extends Controller
     }
 
     // Chevaux disponibles (lecture seule) pour l'affectation
-    public function chevaux()
+    public function chevaux(Request $request)
     {
-        return Cheval::where('statut', 'disponible')->orderBy('nom')->get()
+        $moniteurId = $request->user()->id_utilisateur;
+
+        return Cheval::where(function ($query) use ($moniteurId) {
+            $query->where('statut', 'disponible')
+                ->orWhereHas('moniteurs', fn ($moniteurs) => $moniteurs
+                    ->where('moniteurs.id_utilisateur', $moniteurId))
+                ->orWhereHas('reservations', fn ($reservations) => $reservations
+                    ->whereHas('seance', fn ($seances) => $seances
+                        ->where('id_moniteur', $moniteurId)));
+        })->orderBy('nom')->get()
             ->map(fn ($h) => ['id' => $h->id_cheval, 'nom' => $h->nom])
             ->values();
     }
@@ -90,8 +99,8 @@ class MoniteurApiController extends Controller
             return response()->json(['message' => 'Cette séance ne vous est pas affectée.'], 403);
         }
 
-        if ($reservation->statut !== 'acceptee') {
-            return response()->json(['message' => 'Seules les réservations acceptées peuvent avoir un cheval.'], 422);
+        if (! in_array($reservation->statut, ['acceptee', 'confirmee'], true)) {
+            return response()->json(['message' => 'Seules les réservations acceptées ou confirmées peuvent avoir un cheval.'], 422);
         }
 
         if (!empty($data['id_cheval'])) {

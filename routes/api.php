@@ -36,6 +36,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/chevaux/{id}/statut', [GestionnaireApiController::class, 'updateStatutCheval']);
 
         Route::get('/moniteurs', [GestionnaireApiController::class, 'moniteurs']);
+        Route::get('/activites', [GestionnaireApiController::class, 'activites']);
+        Route::get('/affectations', [GestionnaireApiController::class, 'affectations']);
+        Route::post('/affectations', [GestionnaireApiController::class, 'storeAffectation']);
 
         Route::get('/staff', [StaffApiController::class, 'index']);
         Route::post('/staff', [StaffApiController::class, 'store']);

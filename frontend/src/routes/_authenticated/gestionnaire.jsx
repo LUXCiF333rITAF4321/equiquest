@@ -4,6 +4,7 @@ import { ListeReservations } from "@/components/Reservations";
 import { RoleGate } from "@/components/RoleGate";
 import { CreerStaff } from "@/components/CreerStaff";
 import { ListeStaff } from "@/components/ListeStaff";
+import { Affectations } from "@/components/Affectations";
 import { Shell, Card, Stat, Badge, btn, input } from "@/components/Shell";
 import {
   useCavaliers,
@@ -83,6 +84,7 @@ function Gestionnaire() {
       <ListeStaff />
 
       <ListeReservations titre="Demandes de réservation" gestion />
+      <Affectations />
 
       <Card
         title="Cavaliers"

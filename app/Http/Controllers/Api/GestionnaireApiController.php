@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Activite;
 use App\Models\Cavalier;
 use App\Models\Cheval;
 use App\Models\Moniteur;
@@ -16,6 +17,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Renvoie les données de la base dans le FORMAT attendu par le frontend React
@@ -148,7 +151,147 @@ class GestionnaireApiController extends Controller
             'id' => $m->id_utilisateur,
             'nom' => $this->nomComplet($m->utilisateur),
             'specialite' => $m->specialite,
+            'actif' => (bool) $m->utilisateur?->actif,
         ])->values();
+    }
+
+    // ---------- Affectations ----------
+    public function activites()
+    {
+        return Activite::orderBy('libelle')->get()->map(fn ($activite) => [
+            'id' => $activite->id_activite,
+            'nom' => $activite->libelle,
+        ])->values();
+    }
+
+    public function affectations()
+    {
+        return Reservation::with([
+            'seance.activite',
+            'seance.moniteur.utilisateur',
+            'cavalier.utilisateur',
+            'cheval',
+        ])
+            ->where('statut', 'confirmee')
+            ->get()
+            ->sortBy(fn ($reservation) => $reservation->seance->date_seance.' '.$reservation->seance->heure_debut)
+            ->map(fn ($reservation) => [
+                'id' => $reservation->id_reservation,
+                'date' => Carbon::parse($reservation->seance->date_seance)->format('Y-m-d'),
+                'heure_debut' => substr($reservation->seance->heure_debut, 0, 5),
+                'heure_fin' => substr($reservation->seance->heure_fin, 0, 5),
+                'moniteur' => $this->nomComplet($reservation->seance->moniteur?->utilisateur),
+                'cavalier' => $this->nomComplet($reservation->cavalier?->utilisateur),
+                'cheval' => $reservation->cheval?->nom ?? '—',
+                'activite' => $reservation->seance->activite?->libelle ?? '—',
+            ])
+            ->values();
+    }
+
+    public function storeAffectation(Request $request)
+    {
+        $data = $request->validate([
+            'id_moniteur' => ['required', 'integer', 'exists:moniteurs,id_utilisateur'],
+            'id_cavalier' => ['required', 'integer', 'exists:cavaliers,id_utilisateur'],
+            'id_cheval' => [
+                'required',
+                'integer',
+                Rule::exists('chevaux', 'id_cheval')->where('statut', 'disponible'),
+            ],
+            'id_activite' => ['required', 'integer', 'exists:activites,id_activite'],
+            'date_seance' => ['required', 'date_format:Y-m-d'],
+            'heure_debut' => ['required', 'date_format:H:i'],
+            'heure_fin' => ['required', 'date_format:H:i', 'after:heure_debut'],
+            'prix' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999.99'],
+        ]);
+
+        $gestionnaireId = $request->user()->id_utilisateur;
+        $dateTraitement = now()->toDateString();
+
+        DB::transaction(function () use ($data, $gestionnaireId, $dateTraitement) {
+            $moniteurActif = Moniteur::whereKey($data['id_moniteur'])
+                ->whereHas('utilisateur', fn ($query) => $query
+                    ->where('role', 'moniteur')
+                    ->where('actif', true))
+                ->exists();
+
+            if (! $moniteurActif) {
+                throw ValidationException::withMessages([
+                    'id_moniteur' => ['Le moniteur sélectionné est inactif ou invalide.'],
+                ]);
+            }
+
+            $cavalierActif = Cavalier::whereKey($data['id_cavalier'])
+                ->whereHas('utilisateur', fn ($query) => $query
+                    ->where('role', 'cavalier')
+                    ->where('actif', true))
+                ->exists();
+
+            if (! $cavalierActif) {
+                throw ValidationException::withMessages([
+                    'id_cavalier' => ['Le cavalier sélectionné est inactif ou invalide.'],
+                ]);
+            }
+
+            $cheval = Cheval::whereKey($data['id_cheval'])->lockForUpdate()->first();
+
+            if (! $cheval || $cheval->statut !== 'disponible') {
+                throw ValidationException::withMessages([
+                    'id_cheval' => ["Le cheval sélectionné n'est plus disponible."],
+                ]);
+            }
+
+            $seance = Seance::where('id_moniteur', $data['id_moniteur'])
+                ->where('id_activite', $data['id_activite'])
+                ->where('date_seance', $data['date_seance'])
+                ->where('heure_debut', $data['heure_debut'])
+                ->where('heure_fin', $data['heure_fin'])
+                ->lockForUpdate()
+                ->first();
+
+            if ($seance) {
+                $reservationsActives = $seance->reservations()
+                    ->whereIn('statut', ['en_attente', 'acceptee', 'confirmee'])
+                    ->count();
+
+                if ($reservationsActives >= $seance->capacite_max) {
+                    throw ValidationException::withMessages([
+                        'date_seance' => ['Ce créneau est déjà complet.'],
+                    ]);
+                }
+            } else {
+                $seance = Seance::create([
+                    'id_moniteur' => $data['id_moniteur'],
+                    'id_activite' => $data['id_activite'],
+                    'date_seance' => $data['date_seance'],
+                    'heure_debut' => $data['heure_debut'],
+                    'heure_fin' => $data['heure_fin'],
+                    'capacite_max' => 1,
+                    'prix' => $data['prix'] ?? 0,
+                    'statut' => 'planifiee',
+                ]);
+            }
+
+            Reservation::create([
+                'id_seance' => $seance->id_seance,
+                'id_cavalier' => $data['id_cavalier'],
+                'id_cheval' => $data['id_cheval'],
+                'id_gestionnaire' => $gestionnaireId,
+                'date_demande' => $dateTraitement,
+                'date_traitement' => $dateTraitement,
+                'statut' => 'confirmee',
+            ]);
+
+            DB::table('affecter')->updateOrInsert(
+                [
+                    'id_moniteur' => $data['id_moniteur'],
+                    'id_cheval' => $data['id_cheval'],
+                ],
+                ['date_affectation' => $data['date_seance']],
+            );
+        });
+
+        return response()->json(['ok' => true], 201);
     }
 
     // ---------- Cours (= séances) ----------

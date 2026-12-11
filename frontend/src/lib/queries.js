@@ -11,6 +11,10 @@ export const useMoniteurs = () =>
 export const usePaiements = () =>
   useQuery({ queryKey: ["paiements"], queryFn: () => api("/gestionnaire/paiements") });
 export const useCours = () => useQuery({ queryKey: ["cours"], queryFn: () => api("/cours") });
+export const useActivites = () =>
+  useQuery({ queryKey: ["activites"], queryFn: () => api("/gestionnaire/activites") });
+export const useAffectations = () =>
+  useQuery({ queryKey: ["affectations"], queryFn: () => api("/gestionnaire/affectations") });
 
 // ----- Écritures : après chaque action on recharge la liste concernée -----
 function useAction(fn, keyToRefresh) {
@@ -63,3 +67,16 @@ export const useStatutCheval = () =>
   );
 export const useValiderPaiement = () =>
   useAction((id) => api(`/gestionnaire/paiements/${id}/valider`, { method: "PATCH" }), "paiements");
+
+export const useAjouterAffectation = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body) =>
+      api("/gestionnaire/affectations", { method: "POST", body: JSON.stringify(body) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["affectations"] });
+      qc.invalidateQueries({ queryKey: ["cours"] });
+    },
+    onError: (e) => alert(e.message),
+  });
+};

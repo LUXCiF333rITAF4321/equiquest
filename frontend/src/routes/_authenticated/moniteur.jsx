@@ -67,7 +67,7 @@ function Moniteur() {
                   {r.cavalier}{" "}
                   <span className="text-xs text-muted-foreground">({r.niveau})</span>
                 </span>
-                {r.statut === "acceptee" ? (
+                {["acceptee", "confirmee"].includes(r.statut) ? (
                   <select
                     className={input}
                     value={r.id_cheval ?? ""}
