@@ -214,35 +214,6 @@
       "response": []
     },
     {
-      "name": "Paiements",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "http://127.0.0.1:8000/api/gestionnaire/paiements",
-          "protocol": "http",
-          "host": [
-            "127",
-            "0",
-            "0",
-            "1"
-          ],
-          "port": "8000",
-          "path": [
-            "api",
-            "gestionnaire",
-            "paiements"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
       "name": "Staff",
       "request": {
         "method": "GET",
@@ -452,7 +423,7 @@
       "response": []
     },
     {
-      "name": "Générer le jeton de Nadia",
+      "name": "Login Moniteur",
       "request": {
         "method": "POST",
         "header": [
@@ -494,7 +465,7 @@
     "bearer": [
       {
         "key": "token",
-        "value": "{{auth_secret_130d}}",
+        "value": "{{auth_secret_0ncw}}",
         "type": "string"
       }
     ]
@@ -506,6 +477,14 @@
     },
     {
       "key": "auth_secret_130d",
+      "secret": true
+    },
+    {
+      "key": "auth_secret_0un4",
+      "secret": true
+    },
+    {
+      "key": "auth_secret_0ncw",
       "secret": true
     }
   ]
